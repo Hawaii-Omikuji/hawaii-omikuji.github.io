@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Omikuji Fortune</title>
+<meta name="description" content="Your New Year omikuji fortune and Zen teaching.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho+B1:wght@700;800&display=swap">
+<style>
+/* One look on purpose: the same warm paper card and wood tones as the fortune card on the temple's omikuji machine. */
+:root {
+  --wood: #3a2414;
+  --wood-2: #5a381e;
+  --paper: #fbf3e2;
+  --ink: #3b2414;
+  --ink-soft: #7a5b3a;
+  --red: #b8322a;
+  --gold: #f2c45a;
+  --cream: #fbefd6;
+  --round: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", sans-serif;
+  --mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+/* Fits one phone screen: every size follows the screen height (dvh), with floors and ceilings, so nothing needs scrolling. */
+body {
+  min-height: 100dvh; background: radial-gradient(ellipse at top, var(--wood-2), var(--wood) 65%); color: var(--cream); font-family: var(--round);
+  padding: max(1.6dvh, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(1.6dvh, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: clamp(6px, 1.4dvh, 16px);
+}
+body > * { width: 100%; max-width: 420px; min-width: 0; }
+.top { text-align: center; }
+.top h1 { margin: 0; font-size: clamp(18px, 2.9dvh, 26px); font-weight: 900; color: #ffe8a6; letter-spacing: .02em; }
+main { flex: 1 1 auto; display: flex; min-height: 0; }
+.card {
+  flex: 1; background: var(--paper); color: var(--ink); border-radius: 18px; padding: clamp(10px, 2.4dvh, 26px) 18px;
+  box-shadow: 0 0 0 4px var(--gold), 0 0 0 8px var(--wood), 0 12px 30px rgba(0,0,0,.45); text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(0px, .4dvh, 4px); margin: 8px;
+}
+.no { font-weight: 900; color: var(--red); font-size: clamp(13px, 1.9dvh, 17px); }
+.level { font-family: var(--mincho); font-weight: 800; color: var(--red); font-size: min(17vw, clamp(40px, 8.4dvh, 74px)); line-height: 1.1; }
+.level-ro { font-weight: 700; color: var(--red); font-size: clamp(14px, 2dvh, 18px); }
+.level-en { font-weight: 700; color: var(--ink-soft); font-size: clamp(10px, 1.35dvh, 12px); letter-spacing: .14em; text-transform: uppercase; }
+hr { width: 70%; border: 0; height: 3px; background: #d9c093; margin: clamp(6px, 1.4dvh, 14px) 0; flex: none; }
+.t-kanji { font-family: var(--mincho); font-weight: 800; font-size: min(10vw, clamp(26px, 4.9dvh, 44px)); line-height: 1.2; }
+.t-ro { font-weight: 700; color: var(--ink-soft); font-size: clamp(12px, 1.7dvh, 15px); }
+.t-en { font-weight: 700; font-size: clamp(15px, 2.1dvh, 19px); margin-top: clamp(2px, .8dvh, 8px); text-wrap: balance; }
+.t-note { font-weight: 500; font-size: clamp(13px, 1.85dvh, 16px); line-height: 1.5; color: #4a3220; margin: clamp(2px, .6dvh, 6px) 0 0; max-width: 32ch; text-wrap: pretty; }
+.bringer { display: flex; align-items: center; gap: 12px; }
+.bringer img { height: clamp(64px, 12dvh, 130px); width: auto; flex: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+.bringer p { margin: 0; font-size: clamp(13px, 1.9dvh, 16px); line-height: 1.45; font-weight: 700; color: var(--cream); min-width: 0; }
+.bringer.golden p { color: #ffe08a; }
+.btn { display: block; text-align: center; background: var(--gold); color: var(--wood); font-weight: 900; font-size: clamp(14px, 2dvh, 17px); text-decoration: none; padding: clamp(9px, 1.5dvh, 14px) 18px; border-radius: 999px; }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.keep { font-size: clamp(11px, 1.5dvh, 13px); color: #d9bf98; text-align: center; margin: 0; }
+.missing { text-align: center; font-size: 17px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Your New Year Omikuji</h1>
+</header>
+
+<main id="fortune" hidden>
+  <div class="card">
+    <div class="level" id="level" lang="ja"></div>
+    <div class="level-ro" id="levelRo"></div>
+    <div class="level-en" id="levelEn"></div>
+    <hr>
+    <div class="no" id="no"></div>
+    <div class="t-kanji" id="tKanji" lang="ja"></div>
+    <div class="t-ro" id="tRo"></div>
+    <div class="t-en" id="tEn"></div>
+    <p class="t-note" id="tNote"></p>
+  </div>
+</main>
+
+<section class="bringer" id="bringer" hidden>
+  <img id="bringerImg" alt="">
+  <p id="bringerText"></p>
+</section>
+
+<p class="missing" id="missing" hidden>This page shows the fortune from the temple's omikuji machine. Scan the code on the fortune screen to see yours here.</p>
+
+<a class="btn" id="evLink" target="_blank" rel="noopener" hidden></a>
+
+<p class="keep">Take a screenshot to keep your fortune.</p>
+
+<script src="fortunes.js"></script>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+  const n = parseInt(q.get('n'), 10), l = parseInt(q.get('l'), 10), c = q.get('c') || 'h';
+  const T = TEACHINGS[n - 1];
+  if (!T) { $('missing').hidden = false; }
+  else {
+    let L = LEVELS[l] || LEVELS[0];
+    if (c === 'n') L = ['大大吉', 'Daidaikichi', 'Greatest Blessing'];
+    if (c === 'g') L = ['大大大吉', 'Daidaidaikichi', 'Golden Blessing'];
+    $('no').textContent = 'No. ' + n;
+    $('level').textContent = L[0]; $('levelRo').textContent = L[1]; $('levelEn').textContent = L[2];
+    $('tKanji').textContent = T[0]; $('tRo').textContent = T[1]; $('tEn').textContent = T[2]; $('tNote').textContent = T[3];
+    const who = { h: ['honu', 'Honu brought your fortune from the lotus pond.'],
+                  n: ['nene', 'Nēnē flew in and lifted your fortune to Daidaikichi!'],
+                  g: ['golden', 'The Golden Honu rose from the pond with the rarest fortune!'] }[c] || ['honu', ''];
+    $('bringerImg').src = 'img/' + who[0] + '.webp'; $('bringerImg').alt = who[0] === 'nene' ? 'Nēnē holding a scroll' : who[0] === 'golden' ? 'The Golden Honu holding a scroll' : 'Honu holding a scroll';
+    $('bringerText').textContent = who[1]; if (c === 'g') $('bringer').classList.add('golden');
+    $('fortune').hidden = false; $('bringer').hidden = false;
+    document.title = L[0] + ' ' + T[0] + ' · Your Omikuji';
+  }
+  // the temple button comes from EVENT.txt, so it can be changed before each visit without touching this page
+  fetch('EVENT.txt', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(txt => {
+    const ev = {}; txt.split('\n').forEach(line => { line = line.trim(); if (!line || line[0] === '#') return; const i = line.indexOf(':'); if (i > 0) ev[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim(); });
+    if (!ev.link || !/^https?:\/\//.test(ev.link)) return;
+    $('evLink').textContent = ev.button || ('Visit ' + (ev.temple || 'the temple')); $('evLink').href = ev.link;
+    $('evLink').hidden = false;
+  }).catch(() => {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# The phone page reads this file. Change it before each visit (on GitHub: open this file, tap the pencil, edit, Commit changes).
+# Keep each word before the colon exactly as it is; change only what comes after it.
+# The page shows the change about a minute after you commit.
+
+temple: Soto Mission of Hawaii
+button: Visit Soto Mission of Hawaii
+link: https://www.sotomission.org
