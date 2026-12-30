@@ -58,8 +58,11 @@ hr { width: 70%; border: 0; height: 3px; background: #d9c093; margin: clamp(6px,
 .bringer p { margin: 0; font-size: clamp(13px, 1.9dvh, 16px); line-height: 1.45; font-weight: 700; color: var(--cream); min-width: 0; }
 .bringer.golden p { color: #ffe08a; }
 .btn { display: block; text-align: center; background: var(--gold); color: var(--wood); font-weight: 900; font-size: clamp(14px, 2dvh, 17px); text-decoration: none; padding: clamp(9px, 1.5dvh, 14px) 18px; border-radius: 999px; }
+.btn.share { border: 0; font-family: inherit; cursor: pointer; }
+.btn.share ~ .btn { background: transparent; color: #ffe8a6; box-shadow: inset 0 0 0 2px var(--gold); }
 .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .keep { font-size: clamp(11px, 1.5dvh, 13px); color: #d9bf98; text-align: center; margin: 0; }
+.keep a { color: #ffe8a6; font-weight: 700; display: inline-block; padding: 6px 2px; margin: -6px 0; }
 .missing { text-align: center; font-size: 17px; line-height: 1.6; }
 </style>
 </head>
@@ -89,39 +92,87 @@ hr { width: 70%; border: 0; height: 3px; background: #d9c093; margin: clamp(6px,
 
 <p class="missing" id="missing" hidden>This page shows the fortune from the temple's omikuji machine. Scan the code on the fortune screen to see yours here.</p>
 
+<button class="btn share" id="share" type="button" hidden>Share my fortune</button>
+
 <a class="btn" id="evLink" target="_blank" rel="noopener" hidden></a>
 
-<p class="keep">Take a screenshot to keep your fortune.</p>
+<p class="keep" id="keep" role="status">Take a screenshot to keep your fortune.</p>
 
 <script src="fortunes.js"></script>
 <script>
 (() => {
   const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
   const n = parseInt(q.get('n'), 10), l = parseInt(q.get('l'), 10), c = q.get('c') || 'h';
-  const T = TEACHINGS[n - 1];
+  const T = TEACHINGS[n - 1]; let shown = null;   // what the share picture needs
   if (!T) { $('missing').hidden = false; }
   else {
     let L = LEVELS[l] || LEVELS[0];
-    if (c === 'n') L = ['大大吉', 'Daidaikichi', 'Greatest Blessing'];
-    if (c === 'g') L = ['大大大吉', 'Daidaidaikichi', 'Golden Blessing'];
+    if (c === 'n') L = ['大大吉', 'Dai Daikichi', 'Greatest Blessing'];
+    if (c === 'g') L = ['大大大吉', 'Dai Dai Daikichi', 'Golden Blessing'];
     $('no').textContent = 'No. ' + n;
     $('level').textContent = L[0]; $('levelRo').textContent = L[1]; $('levelEn').textContent = L[2];
     $('tKanji').textContent = T[0]; $('tRo').textContent = T[1]; $('tEn').textContent = T[2]; $('tNote').textContent = T[3];
     const who = { h: ['honu', 'Honu brought your fortune from the lotus pond.'],
-                  n: ['nene', 'Nēnē flew in and lifted your fortune to Daidaikichi!'],
+                  n: ['nene', 'Nēnē flew in and lifted your fortune to Dai Daikichi!'],
                   g: ['golden', 'The Golden Honu rose from the pond with the rarest fortune!'] }[c] || ['honu', ''];
     $('bringerImg').src = 'img/' + who[0] + '.webp'; $('bringerImg').alt = who[0] === 'nene' ? 'Nēnē holding a scroll' : who[0] === 'golden' ? 'The Golden Honu holding a scroll' : 'Honu holding a scroll';
     $('bringerText').textContent = who[1]; if (c === 'g') $('bringer').classList.add('golden');
     $('fortune').hidden = false; $('bringer').hidden = false;
+    shown = { L, T, n, img: $('bringerImg') };
     document.title = L[0] + ' ' + T[0] + ' · Your Omikuji';
   }
   // the temple button comes from EVENT.txt, so it can be changed before each visit without touching this page
   fetch('EVENT.txt', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(txt => {
     const ev = {}; txt.split('\n').forEach(line => { line = line.trim(); if (!line || line[0] === '#') return; const i = line.indexOf(':'); if (i > 0) ev[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim(); });
+    if (shown) setUpShare(ev);
     if (!ev.link || !/^https?:\/\//.test(ev.link)) return;
     $('evLink').textContent = ev.button || ('Visit ' + (ev.temple || 'the temple')); $('evLink').href = ev.link;
     $('evLink').hidden = false;
   }).catch(() => {});
+
+  // ---------- share: makes a picture of the card with the temple's name and Instagram handle on it, and opens the phone's share menu ----------
+  // Instagram does not let a page tag an account, so the handle is printed on the picture and the caption is copied, ready to paste.
+  async function setUpShare(ev) {
+    const tags = (ev.instagram || '').split(/[ ,]+/).filter(Boolean).map(t => '@' + t.replace(/^@+/, '')).filter(t => /^@[\w.]+$/.test(t)), tag = tags.join(' ');
+    if (!tag) return;   // no instagram line in EVENT.txt: no share button, only the button to the temple's homepage
+    let file;
+    try { const blob = await picture(ev.temple || '', tag); file = new File([blob], 'my-omikuji.png', { type: 'image/png' }); } catch (e) { return; }   // no picture: the screenshot tip stays
+    const caption = `My New Year omikuji: ${shown.L[0]} ${shown.L[1]}. "${shown.T[2]}"` + (tag ? ' ' + tag : '') + ' #omikuji';
+    const say = (before, after) => {   // the handles are links to the temple's Instagram page
+      const k = $('keep'); k.textContent = before; tags.forEach((t, i) => { const a = document.createElement('a'); a.href = 'https://www.instagram.com/' + t.slice(1) + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; k.append(i ? ' ' : '', a); }); k.append(after); };
+    const menu = navigator.canShare && navigator.canShare({ files: [file] });
+    if (!menu) $('share').textContent = 'Save my fortune picture';
+    if (tag) say('Posting it? Tag ', ''); $('share').hidden = false;
+    $('share').onclick = () => {
+      const copied = navigator.clipboard ? navigator.clipboard.writeText(caption).then(() => true, () => false) : Promise.resolve(false);
+      if (menu) navigator.share({ files: [file] }).catch(() => {});   // only the picture: Instagram may refuse a picture that comes with text
+      else { const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+      copied.then(ok => { if (ok && tag) say('Caption copied: paste it in your post. Visit ', ''); });
+    };
+  }
+  async function picture(temple, tag) {
+    const { L, T, n, img } = shown, W = 1080, H = 1350, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H;
+    const R = '"Zen Maru Lines", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif', J = '"Shippori Mincho B1", "Hiragino Mincho ProN", serif';
+    const all = [L, T].flat().join('') + temple + tag + 'My New Year Omikuji No.0123456789āēīōū';
+    await Promise.race([Promise.all([500, 700, 900].map(w => document.fonts.load(`${w} 40px ${R}`, all)).concat(document.fonts.load(`800 40px ${J}`, L[0] + T[0]))), new Promise(w => setTimeout(w, 6000))]).catch(() => {});
+    if (img.decode) await img.decode().catch(() => {});
+    const bg = g.createRadialGradient(W / 2, 0, 0, W / 2, 0, H); bg.addColorStop(0, '#5a381e'); bg.addColorStop(.7, '#3a2414'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const box = (x, y, w, h, rad, col) => { g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, rad); else g.rect(x, y, w, h); g.fill(); };
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const fit = (t, y, size, w, fam, col, max) => { do g.font = `${w} ${size}px ${fam}`; while (g.measureText(t).width > max && (size -= 2) > 16); g.fillStyle = col; g.fillText(t, W / 2, y); };
+    fit('My New Year Omikuji', 96, 56, 900, R, '#ffe8a6', 940);
+    box(82, 140, 916, 850, 48, '#f2c45a'); box(94, 152, 892, 826, 38, '#fbf3e2');
+    fit(L[0], 330, 170, 800, J, '#b8322a', 800); fit(L[1], 394, 46, 700, R, '#b8322a', 800); fit(L[2].toUpperCase(), 442, 30, 700, R, '#7a5b3a', 800);
+    g.fillStyle = '#d9c093'; g.fillRect(270, 478, 540, 5);
+    fit('No. ' + n, 540, 38, 900, R, '#b8322a', 800); fit(T[0], 640, 92, 800, J, '#3b2414', 800); fit(T[1], 698, 36, 700, R, '#7a5b3a', 800); fit(T[2], 770, 46, 700, R, '#3b2414', 820);
+    g.font = `500 38px ${R}`; const lines = ['']; T[3].split(' ').forEach(w => { const t = (lines[lines.length - 1] + ' ' + w).trim(); if (g.measureText(t).width > 760) lines.push(w); else lines[lines.length - 1] = t; });
+    g.fillStyle = '#4a3220'; lines.forEach((t, i) => g.fillText(t, W / 2, 838 + i * 54));
+    const ih = 290, iw = img.naturalWidth ? ih * img.naturalWidth / img.naturalHeight : 0; if (iw) g.drawImage(img, 90, 1025, iw, ih);
+    const x0 = 90 + iw + 30, mid = (x0 + 990) / 2, room = 990 - x0;
+    const side = (t, y, size, w, col) => { if (!t) return; do g.font = `${w} ${size}px ${R}`; while (g.measureText(t).width > room && (size -= 2) > 16); g.fillStyle = col; g.fillText(t, mid, y); };
+    side(temple, tag ? 1160 : 1185, 50, 900, '#fbefd6'); side(tag, 1228, 46, 700, '#f2c45a');
+    return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/png'));
+  }
 })();
 </script>
 </body>
