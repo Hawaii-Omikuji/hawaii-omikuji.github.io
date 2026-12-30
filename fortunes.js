@@ -20,6 +20,16 @@ const TEACHINGS = [
   ['莫妄想', 'Maku mōzō', "Don't chase worries.", 'Most of what you worry about has not happened. Come back to this breath.'],
   ['諸悪莫作', 'Shoaku makusa', 'Do no harm.', 'Not hurting anyone today is already a good deed. Start there.'],
   ['一円相', 'Ichiensō', 'The circle.', 'Unfinished is part of the circle too. A slow start is still a start.'],
+  ['放下著', 'Hōge jaku', 'Put it down.', 'You have carried it long enough. Set it down, even for one breath.'],
+  ['洗鉢', 'Senpatsu', 'Wash your bowl.', 'Finished eating? Wash your bowl. The next small thing is enough.'],
+  ['千里同風', 'Senri dōfū', 'A thousand miles, the same wind.', 'Someone far away feels this same wind. Call them this week.'],
+  ['直心是道場', 'Jikishin kore dōjō', 'A sincere mind is the practice hall.', 'Say what you mean, kindly. That is practice too.'],
+  ['同事', 'Dōji', 'Walk together.', "You don't have to fix it. Sit beside them."],
+  ['自未得度先度他', 'Jimi tokudo sendo ta', 'Help others across first.', 'Hold the door before you walk through.'],
+  ['明珠在掌', 'Myōju tanagokoro ni ari', 'The bright pearl is in your hand.', 'What you are looking for may already be in your hand.'],
+  ['百尺竿頭進一歩', 'Hyakushaku kantō ippo o susumu', 'From the top of the pole, one more step.', 'You have come far. Take one more small step.'],
+  ['和敬清寂', 'Wakei seijaku', 'Harmony, respect, purity, tranquility.', 'Clear the table, pour the tea, and listen.'],
+  ['清風明月', 'Seifū meigetsu', 'Clear wind, bright moon.', 'Step outside tonight. The best things cost nothing.'],
 ];
 const LEVELS = [ // kanji, romaji, English, chance
   ['大吉', 'Daikichi', 'Great Blessing', 20], ['吉', 'Kichi', 'Blessing', 25], ['中吉', 'Chūkichi', 'Middle Blessing', 20],
